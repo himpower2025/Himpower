@@ -1,36 +1,36 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, DM_Sans } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-display",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const dmSans = DM_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Himpower · Websites, Mobile Apps & Developer Training",
+    default: "Himpower · Websites, Custom Apps & Art & AI Education",
     template: "%s · Himpower",
   },
   description:
-    "We design, build, and support high-quality websites, mobile apps, and practical developer training courses.",
-  metadataBase: new URL("https://example.com"),
+    "Himpower builds and updates websites for any business—from schools and publishers to travel agencies and more—develops apps like POS, EPS-TOPIK, Sound Shepherd, and Class Bridge plus custom apps, and teaches Art and AI.",
+  metadataBase: new URL("https://himpower.studio"),
   openGraph: {
-    title: "Himpower · Websites, Mobile Apps & Developer Training",
+    title: "Himpower · Websites, Custom Apps & Art & AI Education",
     description:
-      "We design, build, and support high-quality websites, mobile apps, and practical developer training courses.",
+      "Websites built and updated for any business. Apps in development plus custom app builds. Clear Art & AI education.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Himpower · Websites, Mobile Apps & Developer Training",
+    title: "Himpower · Websites, Custom Apps & Art & AI Education",
     description:
-      "We design, build, and support high-quality websites, mobile apps, and practical developer training courses.",
+      "Websites built and updated for any business. Apps in development plus custom app builds. Clear Art & AI education.",
   },
 };
 
@@ -42,9 +42,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${dmSans.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+        {children}
+      </body>
     </html>
   );
 }

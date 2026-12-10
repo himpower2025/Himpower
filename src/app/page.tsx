@@ -1,478 +1,372 @@
 "use client";
 
 import React, { useState } from "react";
-import { HeroVisual } from "@/components/HeroVisual";
-import { MailIcon } from "@/components/MailIcon";
 import { AtomLogo } from "@/components/AtomLogo";
+import { MailIcon } from "@/components/MailIcon";
+import { StudioImage } from "@/components/StudioImage";
+import { ServiceShowcase } from "@/components/ServiceShowcase";
 import { ContactForm } from "@/components/ContactForm";
 import { AdminInbox } from "@/components/AdminInbox";
-import { BentoOverview } from "@/components/BentoOverview";
+import heroShowcaseImg from "@/assets/images/hero_studio_showcase_1796918005055.jpg";
 
 export default function Home() {
+  const [selectedService, setSelectedService] = useState<string | undefined>(undefined);
   const [showAdminConsole, setShowAdminConsole] = useState(false);
-  const [viewMode, setViewMode] = useState<"overview" | "full">("overview");
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleViewModeChange = (mode: "overview" | "full", sectionId?: string) => {
-    setViewMode(mode);
-    if (mode === "full" && sectionId) {
-      setTimeout(() => {
-        const target = document.getElementById(sectionId);
-        if (target) {
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }, 100);
-    } else {
-      try {
-        if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
-          window.scrollTo({ top: 0, left: 0 });
-        }
-      } catch (e) {
-        console.warn("Smooth scroll skipped:", e);
-      }
-    }
+  const handleSelectService = (serviceLabel: string) => {
+    setSelectedService(serviceLabel);
   };
 
   return (
-    <div className={`relative min-h-screen transition-colors duration-500 overflow-x-hidden ${
-      viewMode === "overview"
-        ? "bg-[#080d16] text-slate-300"
-        : "bg-background text-foreground"
-    }`}>
-      {/* Decorative Overlays - explicitly back-tiered via z-[-10] to ensure absolutely no touch/click interference */}
-      <div className={`pointer-events-none absolute inset-0 z-[-10] opacity-60 grid-overlay ${
-        viewMode === "overview" ? "opacity-35" : ""
-      }`} />
-      
-      {/* Floating Blobs (Adapted opacity/colors depending on view mode) - explicitly z-[-10] */}
-      <div className={`mesh-blob absolute left-[10%] top-24 h-64 w-64 z-[-10] transition-all duration-700 pointer-events-none ${
-        viewMode === "overview" ? "bg-indigo-500/10 blur-3xl opacity-40" : "bg-indigo-300/25 blur-[60px]"
-      }`} />
-      <div className={`mesh-blob absolute right-[5%] top-40 h-56 w-56 z-[-10] transition-all duration-700 pointer-events-none ${
-        viewMode === "overview" ? "bg-cyan-500/10 blur-3xl opacity-30" : "bg-cyan-300/20 blur-[60px]"
-      }`} />
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+      {/* TOP BAR: Strict 3-zone header */}
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:gap-8">
+          {/* Zone 1: Brand mark */}
+          <a
+            href="#"
+            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap"
+          >
+            <AtomLogo size={36} className="h-9 w-9 shrink-0" />
+            <span className="font-display text-lg font-bold tracking-tight text-slate-950">
+              Himpower
+            </span>
+          </a>
 
-      {/* HEADER: Responsive layout supporting Bento and traditional views */}
-      <header className={`sticky top-0 z-50 border-b backdrop-blur-xl transition-all duration-500 ${
-        viewMode === "overview"
-          ? "border-slate-900 bg-[#080d16]/85 text-white"
-          : "border-[var(--border)] bg-white/70 text-slate-900"
-      }`}>
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 py-3 sm:px-6">
-          
-          {/* Brand Logo & Switch Block */}
-          <div className="flex items-center gap-2 sm:gap-6">
-            <a href="#" className="flex items-center gap-2 shrink-0">
-              <AtomLogo size={38} className="h-8 w-8 shrink-0 sm:h-11 sm:w-11" />
-              <span className={`text-base font-bold tracking-tight sm:text-xl transition-colors hidden sm:inline-block ${
-                viewMode === "overview" ? "text-white" : "text-slate-900"
-              }`}>
-                Himpower
-              </span>
-            </a>
-
-            {/* Toggle Switch Capsules */}
-            <div className={`relative z-50 flex items-center gap-0.5 rounded-full p-0.5 border ${
-              viewMode === "overview"
-                ? "bg-slate-950 border-slate-800"
-                : "bg-slate-100/80 border-slate-200/60"
-            }`}>
-              <button
-                onClick={() => handleViewModeChange("overview")}
-                type="button"
-                className={`rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all duration-200 cursor-pointer ${
-                  viewMode === "overview"
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-slate-500 hover:text-slate-950"
-                }`}
-              >
-                Overview
-              </button>
-              <button
-                onClick={() => handleViewModeChange("full")}
-                type="button"
-                className={`rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all duration-200 cursor-pointer ${
-                  viewMode === "full"
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : viewMode === "overview"
-                      ? "text-slate-400 hover:text-slate-100"
-                      : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                Full View
-              </button>
-            </div>
-          </div>
-
-          {/* Call-to-action & standard navigation */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            {viewMode === "full" && (
-              <nav className="hidden items-center gap-5 text-xs font-bold text-slate-500 md:flex">
-                <a className="transition hover:text-slate-900" href="#services">
-                  Services
-                </a>
-                <a className="transition hover:text-slate-900" href="#process">
-                  Process
-                </a>
-                <a className="transition hover:text-slate-900" href="#education">
-                  Education
-                </a>
-                <a className="transition hover:text-slate-900" href="#contact">
-                  Contact
-                </a>
-              </nav>
-            )}
-            
-            <button
-              onClick={() => {
-                if (viewMode === "overview") {
-                  setIsContactModalOpen(true);
-                } else {
-                  const target = document.getElementById("contact");
-                  if (target) {
-                    target.scrollIntoView({ behavior: "smooth" });
-                  }
-                }
-              }}
-              type="button"
-              className="btn-primary rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer"
+          {/* Zone 2: Single-line navigation links */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden items-center gap-7 md:flex"
+          >
+            <a
+              href="#websites"
+              className="shrink-0 whitespace-nowrap text-sm font-medium text-slate-600 transition hover:text-slate-950"
             >
-              Start brief
+              Websites
+            </a>
+            <a
+              href="#apps"
+              className="shrink-0 whitespace-nowrap text-sm font-medium text-slate-600 transition hover:text-slate-950"
+            >
+              Apps
+            </a>
+            <a
+              href="#education"
+              className="shrink-0 whitespace-nowrap text-sm font-medium text-slate-600 transition hover:text-slate-950"
+            >
+              Education
+            </a>
+            <a
+              href="#contact"
+              className="shrink-0 whitespace-nowrap text-sm font-medium text-slate-600 transition hover:text-slate-950"
+            >
+              Contact
+            </a>
+          </nav>
+
+          {/* Zone 3: Single primary CTA + mobile menu toggle */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Toggle navigation menu"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 md:hidden"
+            >
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {mobileMenuOpen ? (
+                  <>
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </>
+                ) : (
+                  <>
+                    <line x1="4" y1="7" x2="20" y2="7" />
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                    <line x1="4" y1="17" x2="20" y2="17" />
+                  </>
+                )}
+              </svg>
             </button>
+
+            <a
+              href="#contact"
+              className="shrink-0 whitespace-nowrap rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800"
+            >
+              Start a Project
+            </a>
           </div>
         </div>
+
+        {/* Mobile navigation drawer */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile Navigation"
+            className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
+          >
+            <div className="flex flex-col gap-1">
+              {[
+                { label: "Websites", href: "#websites" },
+                { label: "Apps", href: "#apps" },
+                { label: "Education", href: "#education" },
+                { label: "Contact", href: "#contact" },
+              ].map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
       </header>
 
-      {/* MAIN VIEW AREA: Switches content depending on state */}
-      <main className="relative z-10">
-        {viewMode === "overview" ? (
-          /* Bento Dashboard View */
-          <div className="mx-auto max-w-[1400px] px-4 py-3 sm:px-6 sm:py-4">
-            <BentoOverview
-              onSwitchToFullView={(sectionId) => handleViewModeChange("full", sectionId)}
-              showAdminConsole={showAdminConsole}
-              setShowAdminConsole={setShowAdminConsole}
-              isContactModalOpen={isContactModalOpen}
-              setIsContactModalOpen={setIsContactModalOpen}
-            />
-            
-            {/* Conditional admin console container */}
-            {showAdminConsole && (
-              <div className="mt-8 rounded-3xl border border-slate-800 bg-[#0c1220]/90 p-5 shadow-2xl">
-                <AdminInbox />
-              </div>
-            )}
-          </div>
-        ) : (
-          /* Original Long Scroll View */
-          <>
-            <section className="relative overflow-hidden">
-              <div className="mx-auto max-w-[1400px] px-5 pt-16 pb-14 sm:px-6 sm:pt-24">
-                <div className="glass rounded-3xl p-7 sm:p-10">
-                  <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="max-w-3xl">
-                      <div className="badge inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs">
-                        <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400" />
-                        Web & Mobile Developers
-                      </div>
-                      <h1 className="mt-5 text-balance text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
-                        We build easy-to-use{" "}
-                        <span className="text-gradient">websites & apps</span> that look and work beautifully.
-                      </h1>
-                      <p className="mt-5 max-w-xl text-pretty text-base leading-7 text-muted sm:text-lg">
-                        We design, build, and support digital products that people love. We also create simple, practical training guides to help development teams grow. We focus on clean code, gorgeous visuals, and reliable support.
-                      </p>
-                      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                        <a
-                          href="#contact"
-                          className="btn-primary inline-flex h-12 items-center justify-center rounded-full px-5 text-sm font-medium"
-                        >
-                          Talk to us
-                        </a>
-                        <a
-                          href="#services"
-                          className="btn-secondary inline-flex h-12 items-center justify-center rounded-full px-5 text-sm font-medium"
-                        >
-                          Explore services
-                        </a>
-                      </div>
-                      <div className="mt-8 flex flex-wrap gap-2 text-xs">
-                        {[
-                          "Websites & Apps",
-                          "Smooth Workflows",
-                          "Ongoing Maintenance",
-                          "Team Training",
-                        ].map((tag) => (
-                          <span key={tag} className="badge rounded-full px-3 py-1">
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+      <main>
+        {/* HERO SECTION */}
+        <section className="studio-grid-bg border-b border-slate-200">
+          <div className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+              <div className="lg:col-span-6">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+                  Websites · Custom Apps · Art & AI Education
+                </p>
 
-                    <div className="relative w-full lg:max-w-md">
-                      <HeroVisual />
+                <h1 className="mt-3 text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[1.08] tracking-tight text-slate-950 text-balance">
+                  Websites, custom apps, and Art &amp; AI classes.
+                </h1>
+
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                  We build and update websites for any business—backed by real work for schools, publishers, and travel agencies. We are also building apps like POS, EPS-TOPIK, Sound Shepherd, and Class Bridge, making custom apps to order, and teaching Art and AI.
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <a
+                    href="#contact"
+                    className="inline-flex h-11 items-center justify-center rounded-lg bg-blue-700 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 whitespace-nowrap"
+                  >
+                    Start a Project
+                  </a>
+                  <a
+                    href="#websites"
+                    className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 whitespace-nowrap"
+                  >
+                    See What We Do
+                  </a>
+                </div>
+
+                {/* Quick 3-pillar summary strip */}
+                <div className="mt-10 grid grid-cols-1 gap-4 border-t border-slate-200 pt-6 sm:grid-cols-3">
+                  <a href="#websites" className="group block">
+                    <div className="text-xs font-bold text-blue-700">01 · Websites</div>
+                    <div className="mt-1 text-sm font-bold text-slate-900 group-hover:text-blue-700">
+                      New Sites &amp; Updates
                     </div>
-                  </div>
+                    <div className="mt-0.5 text-xs text-slate-600">
+                      Schools, publishers, travel &amp; any business
+                    </div>
+                  </a>
+
+                  <a href="#apps" className="group block">
+                    <div className="text-xs font-bold text-teal-700">02 · Apps</div>
+                    <div className="mt-1 text-sm font-bold text-slate-900 group-hover:text-teal-700">
+                      Active &amp; Custom Apps
+                    </div>
+                    <div className="mt-0.5 text-xs text-slate-600">
+                      POS, EPS-TOPIK, Sound Shepherd, Class Bridge &amp; more
+                    </div>
+                  </a>
+
+                  <a href="#education" className="group block">
+                    <div className="text-xs font-bold text-amber-700">03 · Education</div>
+                    <div className="mt-1 text-sm font-bold text-slate-900 group-hover:text-amber-700">
+                      Lessons &amp; Classes
+                    </div>
+                    <div className="mt-0.5 text-xs text-slate-600">
+                      Art &amp; AI education
+                    </div>
+                  </a>
                 </div>
               </div>
-            </section>
 
-
-        <section id="services" className="mx-auto max-w-[1400px] px-5 py-12 sm:px-6 sm:py-16">
-          <div className="flex items-end justify-between gap-6">
-            <div>
-              <div className="text-sm font-medium text-indigo-600">Our Core Services</div>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                We design, build, support, and train.
-              </h2>
-            </div>
-            <div className="hidden max-w-xs text-sm text-muted sm:block">
-              We stay by your side to support, update, and improve your app as you grow.
-            </div>
-          </div>
-
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                title: "Websites & Mobile Apps",
-                desc: "We turn your ideas into functional products. We build fast, modern websites and easy-to-use mobile apps that work beautifully.",
-                accent: "from-indigo-500/10 to-violet-500/5",
-              },
-              {
-                title: "Support & Improvements",
-                desc: "We clean up code, improve page speed, fix sudden bugs, and add new features based on how your customers use the app.",
-                accent: "from-cyan-500/10 to-sky-500/5",
-              },
-              {
-                title: "Smooth Workflows",
-                desc: "We set up clear guides, automated testing, and simple templates so your internal team can write software without making mistakes.",
-                accent: "from-violet-500/10 to-fuchsia-500/5",
-              },
-              {
-                title: "Reliable & Secure Systems",
-                desc: "We set up automatic error alerts, check security basics, and handle software releases so your website stays safe and online 24/7.",
-                accent: "from-sky-500/10 to-indigo-500/5",
-              },
-              {
-                title: "Team Training & Workshops",
-                desc: "We create practical development workshops, simple manuals, and classes to help your software engineers learn real-world web habits.",
-                accent: "from-pink-500/10 to-rose-500/5",
-              },
-              {
-                title: "Starting Small to Growing Big",
-                desc: "We test your ideas with a simple product first, then scale it up into a larger system as your business grows to reduce financial risk.",
-                accent: "from-emerald-500/10 to-teal-500/5",
-              },
-            ].map((s) => (
-              <div
-                key={s.title}
-                className={`glass shine rounded-2xl bg-gradient-to-br p-6 ${s.accent}`}
-              >
-                <div className="text-sm font-semibold text-slate-900">{s.title}</div>
-                <p className="mt-3 text-sm leading-6 text-muted">{s.desc}</p>
-                <div className="mt-6 h-px w-full bg-[var(--border)]" />
-                <div className="mt-4 text-xs text-muted">
-                  What you get: Clean Code · Designed Screens · Launch Support · Admin Manual
+              {/* Hero Studio Visual */}
+              <div className="lg:col-span-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm">
+                  <StudioImage
+                    src={heroShowcaseImg}
+                    alt="Laptop showing a modern website, smartphone showing a mobile app, and digital art tablet on a clean studio desk"
+                    fallbackLabel="Himpower · Websites, Mobile Apps & Art and AI Education"
+                  />
                 </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="process" className="mx-auto max-w-[1400px] px-5 py-12 sm:px-6 sm:py-16">
-          <div className="surface-panel rounded-3xl p-7 sm:p-10">
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-              <div className="max-w-xl">
-                <div className="text-sm font-medium text-cyan-600">Our Simple Way of Working</div>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                  A process focused on quality, speed, and real-world results
-                </h2>
-                <p className="mt-4 text-sm leading-6 text-muted">
-                  We use modern tools and write simple, clear instructions so your projects are completed quickly, work correctly, and are easy to update later.
+                <p className="mt-3 text-xs font-medium text-slate-500">
+                  Clear websites, helpful apps, and hands-on Art &amp; AI classes—easy to use on any screen.
                 </p>
               </div>
-
-              <div className="grid flex-1 gap-4 md:grid-cols-2">
-                {[
-                  {
-                    step: "01",
-                    title: "1. Planning",
-                    desc: "We discuss your business ideas, find out who your users are, and prepare a plan for your first simple product.",
-                  },
-                  {
-                    step: "02",
-                    title: "2. Design",
-                    desc: "We design simple, visual screens and an app structure that remains fast as your customers grow.",
-                  },
-                  {
-                    step: "03",
-                    title: "3. Coding",
-                    desc: "We write clean, secure code and test it constantly, sending you working versions every week to review.",
-                  },
-                  {
-                    step: "04",
-                    title: "4. Support & Care",
-                    desc: "We set up automated error detection systems and help you monitor performance so your app runs smoothly.",
-                  },
-                ].map((p) => (
-                  <div
-                    key={p.step}
-                    className="rounded-2xl border border-[var(--border)] bg-white/80 p-6 shadow-sm"
-                  >
-                    <div className="text-xs font-medium text-indigo-500">{p.step}</div>
-                    <div className="mt-2 text-sm font-semibold text-slate-900">
-                      {p.title}
-                    </div>
-                    <p className="mt-3 text-sm leading-6 text-muted">{p.desc}</p>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         </section>
 
-        <section id="education" className="mx-auto max-w-[1400px] px-5 py-12 sm:px-6 sm:py-16">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+        {/* CORE 3 PILLARS VISUAL SHOWCASE */}
+        <div className="mx-auto max-w-[1320px] px-4 py-16 sm:px-6 sm:py-24">
+          <ServiceShowcase onSelectService={handleSelectService} />
+        </div>
+
+        {/* HOW WE WORK */}
+        <section id="process" className="border-y border-slate-200 bg-white scroll-mt-24">
+          <div className="mx-auto max-w-[1320px] px-4 py-16 sm:px-6 sm:py-20">
             <div className="max-w-2xl">
-              <div className="text-sm font-medium text-violet-600">Developer Education</div>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                We build easy-to-understand coding courses.
+              <div className="text-xs font-bold uppercase tracking-wider text-blue-700">
+                How We Work
+              </div>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl text-balance">
+                Easy steps from your first idea to launch.
               </h2>
-              <p className="mt-4 text-sm leading-6 text-muted">
-                Our classes include real-world examples, simple exercises, and clear learning goals. Perfect for company teams or individual developers.
-              </p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
               {[
                 {
-                  title: "Practical Coding Workflows",
-                  desc: "Set up real-world workflows that help teams succeed together.",
+                  step: "01",
+                  title: "Share What You Need",
+                  desc: "Tell us if you want a website, a custom app, or an Art or AI class. We listen first and make a simple plan.",
                 },
                 {
-                  title: "Web & Mobile App Building",
-                  desc: "Learn how to build, test, launch, and support complex applications.",
+                  step: "02",
+                  title: "Design & Build",
+                  desc: "We build clean pages and apps that look great and work smoothly on phones, tablets, and computers.",
                 },
                 {
-                  title: "App Support & Maintenance",
-                  desc: "Keep your database secure, code clean, and websites fast for users.",
+                  step: "03",
+                  title: "Update & Teach",
+                  desc: "After launch, we keep updating your site or app as your needs grow—and teach Art and AI step by step.",
                 },
-                {
-                  title: "Custom Learning Paths",
-                  desc: "We assess your developers' current skills and design customized, hands-on lessons.",
-                },
-              ].map((c) => (
-                <div key={c.title} className="glass shine rounded-2xl p-6">
-                  <div className="text-sm font-semibold text-slate-900">{c.title}</div>
-                  <div className="mt-3 text-sm text-muted">{c.desc}</div>
+              ].map((item) => (
+                <div
+                  key={item.step}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6"
+                >
+                  <div className="text-xs font-bold text-blue-700">{item.step}</div>
+                  <h3 className="mt-2 text-lg font-bold text-slate-900">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="contact" className="mx-auto max-w-[1400px] px-5 py-14 sm:px-6 sm:py-20">
-          <div className="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-slate-50 via-white to-indigo-50/30 p-6 sm:p-12">
-            <div className="mesh-blob absolute -right-16 -top-16 h-56 w-56 bg-cyan-300/20" />
-            <div className="mesh-blob absolute -left-12 -bottom-16 h-56 w-56 bg-violet-300/20" />
-
-            <div className="relative grid gap-10 lg:grid-cols-2 lg:items-start">
-              {/* Marketing copy & Info */}
-              <div className="space-y-6">
+        {/* CONTACT & ADMIN CONSOLE */}
+        <section id="contact" className="scroll-mt-24">
+          <div className="mx-auto max-w-[1320px] px-4 py-16 sm:px-6 sm:py-24">
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+              <div className="space-y-6 lg:col-span-5">
                 <div>
-                  <h2 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-                    Turn your ideas into software—fast.
+                  <div className="text-xs font-bold uppercase tracking-wider text-blue-700">
+                    Contact Us
+                  </div>
+                  <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl text-balance">
+                    Need a website, custom app, or Art &amp; AI class?
                   </h2>
-                  <p className="mt-4 text-base leading-7 text-muted">
-                    We specialize in building modern websites, supporting tech systems, and writing custom developer courses. Share your goals with us, and let&apos;s build something great together.
+                  <p className="mt-4 text-base leading-relaxed text-slate-600">
+                    Send us a short note about what you want to build, update, or learn. We will reply quickly with clear next steps.
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-100 bg-white/70 p-5 shadow-sm space-y-4">
-                  <h4 className="text-sm font-semibold text-slate-900">Get in touch</h4>
-                  <div className="flex items-center gap-3">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Direct Email
+                  </div>
+                  <div className="mt-3 flex items-center gap-3">
                     <a
-                      className="btn-primary inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition hover:scale-[1.03]"
                       href="mailto:himpower2025@gmail.com"
                       aria-label="Email Himpower"
-                      title="Email us directly"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white transition hover:bg-blue-800"
                     >
                       <MailIcon className="h-5 w-5" />
                     </a>
                     <div>
-                      <span className="block text-xs font-semibold text-slate-800">Email Us Directly</span>
-                      <a href="mailto:himpower2025@gmail.com" className="text-xs text-indigo-650 hover:underline">
+                      <div className="text-sm font-bold text-slate-900">Himpower Team</div>
+                      <a
+                        href="mailto:himpower2025@gmail.com"
+                        className="text-sm font-medium text-blue-700 hover:underline"
+                      >
                         himpower2025@gmail.com
                       </a>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-100 flex flex-col gap-2.5">
-                  <p className="text-xs text-slate-450 font-medium">
-                    Are you a team operator? Open the project console to track submitted requests:
+                <div className="border-t border-slate-200 pt-5">
+                  <p className="text-xs font-medium text-slate-500">
+                    Team member? Open the inquiry inbox to manage submissions:
                   </p>
-                  <div>
-                    <button
-                      onClick={() => setShowAdminConsole((prev) => !prev)}
-                      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition ${
-                        showAdminConsole
-                          ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow"
-                          : "bg-slate-100 hover:bg-slate-200 text-slate-750"
-                      }`}
-                    >
-                      {showAdminConsole ? "🔒 Clean Workspace" : "🔑 Open Admin Console"}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAdminConsole((prev) => !prev)}
+                    className={`mt-2.5 inline-flex cursor-pointer items-center justify-center rounded-lg border px-4 py-2 text-xs font-bold transition ${
+                      showAdminConsole
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    {showAdminConsole ? "Hide Admin Console" : "Open Admin Console"}
+                  </button>
                 </div>
               </div>
 
-              {/* Form container */}
-              <div className="w-full">
-                <ContactForm />
+              <div className="lg:col-span-7">
+                <ContactForm
+                  selectedService={selectedService}
+                  onServiceChange={handleSelectService}
+                />
               </div>
             </div>
 
-            {/* Admin console section */}
             {showAdminConsole && (
-              <div className="relative mt-12 pt-8 border-t border-slate-200">
+              <div className="mt-12 border-t border-slate-200 pt-8">
                 <AdminInbox />
               </div>
             )}
           </div>
         </section>
-          </>
-        )}
       </main>
 
-      <footer className={`border-t transition-all duration-500 ${
-        viewMode === "overview"
-          ? "border-slate-900 bg-slate-950/45 text-slate-400"
-          : "border-[var(--border)] bg-white/50 text-muted"
-      }`}>
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-5 py-10 text-sm sm:px-6 md:flex-row md:items-center md:justify-between">
+      {/* QUIET FOOTER */}
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-4 px-4 py-8 text-sm sm:px-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className={`font-medium transition-colors ${
-              viewMode === "overview" ? "text-white" : "text-slate-800"
-            }`}>
-              Himpower
-            </div>
-            <div className="mt-1 text-xs">
-              Web & Mobile Apps · Maintenance & Support · Developer Training
+            <div className="font-display font-bold text-slate-900">Himpower</div>
+            <div className="mt-1 text-xs text-slate-500">
+              Websites &amp; Updates for Any Business · Active &amp; Custom Apps · Art &amp; AI Education
             </div>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
-            <a className={`transition ${viewMode === "overview" ? "hover:text-white text-slate-400" : "hover:text-foreground text-muted"}`} href="#services">
-              Services
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600">
+            <a href="#websites" className="hover:text-slate-950">
+              Websites
             </a>
-            <a className={`transition ${viewMode === "overview" ? "hover:text-white text-slate-400" : "hover:text-foreground text-muted"}`} href="#process">
-              Process
+            <a href="#apps" className="hover:text-slate-950">
+              Apps
             </a>
-            <a className={`transition ${viewMode === "overview" ? "hover:text-white text-slate-400" : "hover:text-foreground text-muted"}`} href="#education">
+            <a href="#education" className="hover:text-slate-950">
               Education
             </a>
-            <a className={`transition ${viewMode === "overview" ? "hover:text-white text-slate-400" : "hover:text-foreground text-muted"}`} href="#contact">
+            <a href="#contact" className="hover:text-slate-950">
               Contact
+            </a>
+            <a href="mailto:himpower2025@gmail.com" className="text-blue-700 hover:underline">
+              himpower2025@gmail.com
             </a>
           </div>
         </div>
