@@ -3,11 +3,9 @@
 import React, { useState } from "react";
 import { AtomLogo } from "@/components/AtomLogo";
 import { MailIcon } from "@/components/MailIcon";
-import { StudioImage } from "@/components/StudioImage";
-import { ServiceShowcase } from "@/components/ServiceShowcase";
+import { ServiceShowcase, StudioImage } from "@/components/ServiceShowcase";
 import { ContactForm } from "@/components/ContactForm";
 import { AdminInbox } from "@/components/AdminInbox";
-import heroShowcaseImg from "@/assets/images/hero_studio_showcase_1796918005055.jpg";
 
 export default function Home() {
   const [selectedService, setSelectedService] = useState<string | undefined>(undefined);
@@ -205,7 +203,7 @@ export default function Home() {
               <div className="lg:col-span-6">
                 <div className="rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm">
                   <StudioImage
-                    src={heroShowcaseImg}
+                    src="/images/hero-studio-showcase.jpg"
                     alt="Laptop showing a modern website, smartphone showing a mobile app, and digital art tablet on a clean studio desk"
                     fallbackLabel="Himpower · Websites, Mobile Apps & Art and AI Education"
                   />
