@@ -1,10 +1,51 @@
 "use client";
 
 import React, { useState } from "react";
-import { StudioImage } from "./StudioImage";
-import websitesImg from "@/assets/images/pillar_websites_craft_1796918004579.jpg";
-import appsImg from "@/assets/images/pillar_apps_ecosystem_1796918005720.jpg";
-import educationImg from "@/assets/images/pillar_education_art_ai_1796918003914.jpg";
+import Image from "next/image";
+
+interface StudioImageProps {
+  src: string;
+  alt: string;
+  fallbackLabel: string;
+  className?: string;
+}
+
+export function StudioImage({
+  src,
+  alt,
+  fallbackLabel,
+  className = "",
+}: StudioImageProps) {
+  const [hasError, setHasError] = useState(false);
+
+  if (hasError) {
+    return (
+      <div
+        className={`flex aspect-video w-full flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-100 px-6 text-center ${className}`}
+        role="img"
+        aria-label={alt}
+      >
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-display text-sm font-bold text-blue-700">
+          H
+        </div>
+        <p className="mt-3 text-sm font-medium text-slate-700">{fallbackLabel}</p>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={1376}
+      height={768}
+      sizes="(max-width: 1024px) 100vw, 50vw"
+      referrerPolicy="no-referrer"
+      onError={() => setHasError(true)}
+      className={`aspect-video w-full rounded-xl object-cover ${className}`}
+    />
+  );
+}
 
 type WebsiteIndustryId = "schools" | "publishers" | "travel" | "any";
 type AppProductId = "pos" | "eps-topik" | "sound-shepherd" | "class-bridge" | "custom";
@@ -199,7 +240,7 @@ export function ServiceShowcase({ onSelectService }: ServiceShowcaseProps) {
             <div className="lg:col-span-6">
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-2">
                 <StudioImage
-                  src={websitesImg}
+                  src="/images/pillar-websites-craft.jpg"
                   alt="Website examples for schools, publishers, travel agencies, and other businesses"
                   fallbackLabel="Websites Built & Updated for Any Business"
                 />
@@ -370,7 +411,7 @@ export function ServiceShowcase({ onSelectService }: ServiceShowcaseProps) {
             <div className="order-1 lg:order-2 lg:col-span-6">
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-2">
                 <StudioImage
-                  src={appsImg}
+                  src="/images/pillar-apps-ecosystem.jpg"
                   alt="Mobile and tablet apps including POS, EPS-TOPIK, Sound Shepherd, and Class Bridge"
                   fallbackLabel="POS · EPS-TOPIK · Sound Shepherd · Class Bridge · Custom Apps"
                 />
@@ -391,7 +432,7 @@ export function ServiceShowcase({ onSelectService }: ServiceShowcaseProps) {
             <div className="lg:col-span-6">
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-2">
                 <StudioImage
-                  src={educationImg}
+                  src="/images/pillar-education-art-ai.jpg"
                   alt="Art studio tools alongside an AI learning tablet"
                   fallbackLabel="Art Education & AI Education Classes"
                 />
