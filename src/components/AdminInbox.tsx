@@ -33,10 +33,10 @@ export function AdminInbox() {
   const [loadingInquiries, setLoadingInquiries] = useState(false);
   const [errorText, setErrorText] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const adminEmail = "himpower2025@gmail.com";
 
-  // Check auth state
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((currentUser) => {
       setUser(currentUser);
@@ -45,7 +45,6 @@ export function AdminInbox() {
     return () => unsubscribe();
   }, []);
 
-  // Fetch inquiries only when authorized user matches admin email
   useEffect(() => {
     if (!user || user.email !== adminEmail) {
       setTimeout(() => {
@@ -65,9 +64,9 @@ export function AdminInbox() {
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
-        const items = snapshot.docs.map((doc) => ({
-          dbId: doc.id,
-          ...doc.data(),
+        const items = snapshot.docs.map((item) => ({
+          dbId: item.id,
+          ...item.data(),
         })) as unknown as Inquiry[];
         setInquiries(items);
         setLoadingInquiries(false);
@@ -92,8 +91,7 @@ export function AdminInbox() {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       if (err instanceof Error) {
-        console.error("Sign-in failed:", err);
-        setErrorText("Login process cancelled or failed: " + err.message);
+        setErrorText("Login cancelled or failed: " + err.message);
       }
     }
   };
@@ -103,7 +101,7 @@ export function AdminInbox() {
       await signOut(auth);
     } catch (err) {
       if (err instanceof Error) {
-        console.error("Sign-out failed:", err);
+        setErrorText("Sign-out failed: " + err.message);
       }
     }
   };
@@ -117,26 +115,22 @@ export function AdminInbox() {
     } catch (err) {
       try {
         handleFirestoreError(err, OperationType.UPDATE, path);
-      } catch (formattedErr) {
-        if (formattedErr instanceof Error) {
-          alert("Failed to update: Permission denied.");
-        }
+      } catch {
+        setErrorText("Failed to update status: Permission denied.");
       }
     }
   };
 
-  const deleteInquiry = async (inquiryId: string) => {
-    if (!window.confirm("Are you sure you want to delete this inquiry permanently?")) return;
+  const confirmDeleteInquiry = async (inquiryId: string) => {
     const path = `inquiries/${inquiryId}`;
     try {
       await deleteDoc(doc(db, "inquiries", inquiryId));
+      setPendingDeleteId(null);
     } catch (err) {
       try {
         handleFirestoreError(err, OperationType.DELETE, path);
-      } catch (formattedErr) {
-        if (formattedErr instanceof Error) {
-          alert("Failed to delete: Permission denied.");
-        }
+      } catch {
+        setErrorText("Failed to delete inquiry: Permission denied.");
       }
     }
   };
@@ -155,38 +149,40 @@ export function AdminInbox() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center py-10 text-sm text-slate-500">
-        Loading admin console...
+        Loading admin inbox...
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-slate-150 bg-slate-50/50 p-6 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-sm sm:p-6 lg:p-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h3 className="text-lg font-semibold text-slate-900">Himpower Inbox Console</h3>
-          <p className="text-xs text-muted">
-            Manage, classify, and track live inquiries from prospects.
+          <h3 className="text-lg font-bold text-slate-900">Himpower Inbox Console</h3>
+          <p className="text-xs text-slate-600">
+            Review and track incoming project requests.
           </p>
         </div>
 
         <div>
           {user ? (
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-medium text-slate-700 bg-white/70 border border-slate-200 px-3 py-1.5 rounded-full">
-                {user.email} {user.email === adminEmail ? "👑" : ""}
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">
+                {user.email}
               </span>
               <button
+                type="button"
                 onClick={handleLogout}
-                className="rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-1.5 text-xs font-semibold transition"
+                className="cursor-pointer rounded-lg bg-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-300"
               >
                 Sign Out
               </button>
             </div>
           ) : (
             <button
+              type="button"
               onClick={handleLogin}
-              className="rounded-full bg-slate-950 hover:bg-slate-800 text-white px-5 py-2 text-xs font-semibold shadow transition duration-200"
+              className="cursor-pointer rounded-lg bg-slate-900 px-5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
             >
               Sign In with Google
             </button>
@@ -195,44 +191,45 @@ export function AdminInbox() {
       </div>
 
       {!user && (
-        <div className="mt-8 text-center border-2 border-dashed border-slate-200 bg-white rounded-xl p-8">
-          <p className="text-sm font-medium text-slate-800">Administrator Credentials Required</p>
-          <p className="mt-1.5 text-xs text-slate-500 max-w-sm mx-auto leading-5">
-            Only authorized administrator email <code className="bg-slate-100 px-1 py-0.5 rounded text-indigo-600">himpower2025@gmail.com</code> has verified permission to read/write inquiry entries.
+        <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <p className="text-sm font-semibold text-slate-800">Administrator Sign-In Required</p>
+          <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-slate-600">
+            Sign in with authorized account <code className="rounded bg-slate-100 px-1.5 py-0.5 text-blue-700">himpower2025@gmail.com</code> to view submitted inquiries.
           </p>
           <button
+            type="button"
             onClick={handleLogin}
-            className="mt-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 text-xs font-medium shadow-sm transition"
+            className="mt-4 cursor-pointer rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-800"
           >
-            Authenticate Admin Account
+            Sign In as Admin
           </button>
         </div>
       )}
 
       {user && user.email !== adminEmail && (
-        <div className="mt-8 text-center bg-rose-50 border border-rose-100 rounded-xl p-8">
-          <p className="text-sm font-semibold text-rose-800">Unauthorized Email Access</p>
-          <p className="mt-1 text-xs text-rose-600 max-w-sm mx-auto leading-5">
-            You are logged in with <b>{user.email}</b>, which does not have Admin roles. Please sign out and sign in with the owner account to view proposals.
+        <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-6 text-center">
+          <p className="text-sm font-semibold text-rose-800">Unauthorized Account</p>
+          <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-rose-700">
+            Signed in as <b>{user.email}</b>. Please sign in with the owner account to manage inquiries.
           </p>
         </div>
       )}
 
       {user && user.email === adminEmail && (
-        <div className="mt-8 space-y-5">
-          {/* Controls & Filters */}
+        <div className="mt-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-550">Filter status:</span>
-              <div className="flex gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-slate-600">Status:</span>
+              <div className="flex flex-wrap gap-1.5">
                 {["all", "pending", "reviewed", "completed"].map((st) => (
                   <button
                     key={st}
+                    type="button"
                     onClick={() => setStatusFilter(st)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium capitalize border transition ${
+                    className={`cursor-pointer rounded-lg border px-3 py-1 text-xs font-medium capitalize transition ${
                       statusFilter === st
-                        ? "bg-slate-900 border-slate-900 text-white"
-                        : "bg-white border-slate-200 text-slate-650 hover:bg-slate-50"
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     {st}
@@ -241,108 +238,146 @@ export function AdminInbox() {
               </div>
             </div>
 
-            <div className="text-xs font-medium text-slate-500">
-              Total found:{" "}
-              <b className="text-slate-800 font-bold">{filteredInquiries.length}</b> inquiries
+            <div className="text-xs font-medium tabular-nums text-slate-600">
+              Showing <b className="text-slate-900">{filteredInquiries.length}</b> inquiries
             </div>
           </div>
 
           {errorText && (
-            <div className="bg-rose-50 border border-rose-100 rounded-lg p-3.5 text-xs text-rose-700">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
               {errorText}
             </div>
           )}
 
           {loadingInquiries ? (
-            <div className="text-center py-12 text-slate-450 text-xs">
-              Synchronizing with cloud firestore...
+            <div className="py-12 text-center text-xs text-slate-500">
+              Loading inquiries...
             </div>
           ) : filteredInquiries.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl border border-slate-100 text-slate-400 text-xs">
-              No inquiries found matching selected status.
+            <div className="rounded-xl border border-slate-200 bg-white py-12 text-center text-xs text-slate-500">
+              No inquiries found for this filter.
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {filteredInquiries.map((inq) => (
-                <div
-                  key={inq.id || inq.dbId}
-                  className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-4 hover:border-indigo-150 transition"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900">{inq.name}</h4>
-                      <a
-                        href={`mailto:${inq.email}`}
-                        className="text-xs text-indigo-650 hover:underline"
-                      >
-                        {inq.email}
-                      </a>
-                    </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                        inq.status === "pending"
-                          ? "bg-amber-50 text-amber-700 border border-amber-200"
-                          : inq.status === "reviewed"
-                          ? "bg-cyan-50 text-cyan-700 border border-cyan-200"
-                          : "bg-emerald-50 text-emerald-750 border border-emerald-250"
-                      }`}
-                    >
-                      {inq.status}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 bg-slate-50/70 rounded-lg p-2.5 text-[10px] font-medium text-slate-600">
-                    <div>
-                      <span className="block text-slate-400 text-[9px] uppercase font-semibold">Service</span>
-                      <span className="text-slate-800 truncate block">{inq.projectType}</span>
-                    </div>
-                    <div>
-                      <span className="block text-slate-400 text-[9px] uppercase font-semibold">Budget</span>
-                      <span className="text-slate-800 truncate block">{inq.budget}</span>
-                    </div>
-                    <div>
-                      <span className="block text-slate-400 text-[9px] uppercase font-semibold">Timeline</span>
-                      <span className="text-slate-800 truncate block">{inq.timeline}</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="block text-slate-400 text-[9px] uppercase font-semibold">Description</span>
-                    <p className="mt-1 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap line-clamp-4 bg-slate-50/30 p-2.5 rounded-lg border border-slate-100">
-                      {inq.message}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 text-[10px]">
-                    <span className="text-slate-400">{formatDate(inq.createdAt)}</span>
-
-                    <div className="flex gap-1.5">
-                      {inq.status === "pending" && (
-                        <button
-                          onClick={() => updateStatus(inq.id || inq.dbId, "reviewed")}
-                          className="rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2 py-1 font-semibold transition"
+            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              {filteredInquiries.map((inq) => {
+                const recordId = inq.id || inq.dbId;
+                return (
+                  <div
+                    key={recordId}
+                    className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-900">{inq.name}</h4>
+                        <a
+                          href={`mailto:${inq.email}`}
+                          className="text-xs text-blue-700 hover:underline"
                         >
-                          Reviewed
-                        </button>
-                      )}
-                      {inq.status !== "completed" && (
-                        <button
-                          onClick={() => updateStatus(inq.id || inq.dbId, "completed")}
-                          className="rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-2 py-1 font-semibold transition"
-                        >
-                          Done
-                        </button>
-                      )}
-                      <button
-                        onClick={() => deleteInquiry(inq.id || inq.dbId)}
-                        className="rounded bg-rose-50 hover:bg-rose-100 text-rose-700 px-2 py-1 font-semibold transition"
+                          {inq.email}
+                        </a>
+                      </div>
+                      <span
+                        className={`text-xs font-bold uppercase ${
+                          inq.status === "pending"
+                            ? "text-amber-700"
+                            : inq.status === "reviewed"
+                            ? "text-cyan-700"
+                            : "text-emerald-700"
+                        }`}
                       >
-                        Delete
-                      </button>
+                        {inq.status}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-700 sm:grid-cols-3">
+                      <div>
+                        <span className="block text-[11px] font-semibold text-slate-500">
+                          Service
+                        </span>
+                        <span className="block truncate font-medium text-slate-800">
+                          {inq.projectType}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] font-semibold text-slate-500">
+                          Budget
+                        </span>
+                        <span className="block truncate font-medium tabular-nums text-slate-800">
+                          {inq.budget}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] font-semibold text-slate-500">
+                          Timeline
+                        </span>
+                        <span className="block truncate font-medium text-slate-800">
+                          {inq.timeline}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="block text-[11px] font-semibold text-slate-500">
+                        Message
+                      </span>
+                      <p className="mt-1 line-clamp-4 whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-700">
+                        {inq.message}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-2 text-xs">
+                      <span className="tabular-nums text-slate-500">{formatDate(inq.createdAt)}</span>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {inq.status === "pending" && (
+                          <button
+                            type="button"
+                            onClick={() => updateStatus(recordId, "reviewed")}
+                            className="cursor-pointer rounded bg-blue-50 px-2.5 py-1 font-semibold text-blue-700 transition hover:bg-blue-100"
+                          >
+                            Mark Reviewed
+                          </button>
+                        )}
+                        {inq.status !== "completed" && (
+                          <button
+                            type="button"
+                            onClick={() => updateStatus(recordId, "completed")}
+                            className="cursor-pointer rounded bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 transition hover:bg-emerald-100"
+                          >
+                            Mark Done
+                          </button>
+                        )}
+                        {pendingDeleteId === recordId ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => confirmDeleteInquiry(recordId)}
+                              className="cursor-pointer rounded bg-rose-600 px-2.5 py-1 font-semibold text-white transition hover:bg-rose-700"
+                            >
+                              Confirm Delete
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPendingDeleteId(null)}
+                              className="cursor-pointer rounded bg-slate-100 px-2 py-1 font-semibold text-slate-700 transition hover:bg-slate-200"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setPendingDeleteId(recordId)}
+                            className="cursor-pointer rounded bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 transition hover:bg-rose-100"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

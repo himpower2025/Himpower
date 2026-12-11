@@ -144,9 +144,9 @@ export function ContactForm({ selectedService, onServiceChange }: ContactFormPro
   };
 
   return (
-    <div className="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 text-slate-900">
-      <h3 className="text-xl font-bold text-slate-900">Tell us about your project</h3>
-      <p className="mt-1.5 text-sm text-slate-600">
+    <div className="w-full rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm sm:p-8 lg:p-10">
+      <h3 className="text-xl font-bold text-slate-900 sm:text-2xl">Tell us about your project</h3>
+      <p className="mt-1.5 text-sm text-slate-600 sm:text-base">
         Share what you want to build, update, or learn—we will reply soon.
       </p>
 
@@ -190,7 +190,7 @@ export function ContactForm({ selectedService, onServiceChange }: ContactFormPro
       )}
 
       {submitStatus !== "success" && (
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div>
             <label htmlFor="name-input" className="block text-xs font-bold text-slate-700">
               Your Name *
@@ -203,11 +203,11 @@ export function ContactForm({ selectedService, onServiceChange }: ContactFormPro
               value={formData.name}
               onChange={handleChange}
               placeholder="e.g. Sarah Kim"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:gap-5">
             <div>
               <label htmlFor="email-input" className="block text-xs font-bold text-slate-700">
                 Email Address *
@@ -220,7 +220,7 @@ export function ContactForm({ selectedService, onServiceChange }: ContactFormPro
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="you@organization.com"
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
 
@@ -233,7 +233,7 @@ export function ContactForm({ selectedService, onServiceChange }: ContactFormPro
                 name="projectType"
                 value={activeProjectType}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
               >
                 {SERVICE_OPTIONS.map((option) => (
                   <option key={option} value={option} className="bg-white text-slate-900">
@@ -244,7 +244,7 @@ export function ContactForm({ selectedService, onServiceChange }: ContactFormPro
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:gap-5">
             <div>
               <label htmlFor="budget-select" className="block text-xs font-bold text-slate-700">
                 Estimated Budget
@@ -254,7 +254,7 @@ export function ContactForm({ selectedService, onServiceChange }: ContactFormPro
                 name="budget"
                 value={formData.budget}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value="Under NPR 10k">Under NPR 10,000</option>
                 <option value="NPR 10k - NPR 25k">NPR 10,000 - NPR 25,000</option>
@@ -272,7 +272,7 @@ export function ContactForm({ selectedService, onServiceChange }: ContactFormPro
                 name="timeline"
                 value={formData.timeline}
                 onChange={handleChange}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value="Less than 1 month">Less than 1 month</option>
                 <option value="1 - 3 months">1 to 3 months</option>
@@ -302,7 +302,7 @@ export function ContactForm({ selectedService, onServiceChange }: ContactFormPro
             id="submit-proposal-btn"
             type="submit"
             disabled={isSubmitting}
-            className="mt-2 w-full cursor-pointer rounded-lg bg-blue-700 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 disabled:opacity-50"
+            className="mt-2 min-h-[48px] w-full cursor-pointer rounded-lg bg-blue-700 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 disabled:opacity-50"
           >
             {isSubmitting ? "Sending..." : "Send Project Inquiry"}
           </button>
