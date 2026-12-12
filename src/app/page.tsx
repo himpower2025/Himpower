@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { AtomLogo } from "@/components/AtomLogo";
 import { MailIcon } from "@/components/MailIcon";
 import { ServiceShowcase, StudioImage } from "@/components/ServiceShowcase";
@@ -373,32 +374,44 @@ export default function Home() {
 
       {/* QUIET FOOTER */}
       <footer className="border-t border-slate-200 bg-white">
-        <div
-          className={`${CONTAINER_CLASS} flex flex-col gap-4 py-8 text-sm md:flex-row md:items-center md:justify-between`}
-        >
-          <div>
-            <div className="font-display font-bold text-slate-900">Himpower</div>
-            <div className="mt-1 text-xs text-slate-500">
-              Websites &amp; Updates for Any Business · Active &amp; Custom Apps · Art &amp; AI Education
+        <div className={`${CONTAINER_CLASS} py-8 text-sm`}>
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <div className="font-display font-bold text-slate-900">Himpower</div>
+              <div className="mt-1 text-xs text-slate-500">
+                Websites &amp; Updates for Any Business · Active &amp; Custom Apps · Art &amp; AI Education
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600">
+              <a href="#websites" className="hover:text-slate-950 hover:underline">
+                Websites
+              </a>
+              <a href="#apps" className="hover:text-slate-950 hover:underline">
+                Apps
+              </a>
+              <a href="#education" className="hover:text-slate-950 hover:underline">
+                Education
+              </a>
+              <a href="#contact" className="hover:text-slate-950 hover:underline">
+                Contact
+              </a>
+              <a href="mailto:himpower2025@gmail.com" className="text-blue-700 hover:underline">
+                himpower2025@gmail.com
+              </a>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600">
-            <a href="#websites" className="hover:text-slate-950 hover:underline">
-              Websites
-            </a>
-            <a href="#apps" className="hover:text-slate-950 hover:underline">
-              Apps
-            </a>
-            <a href="#education" className="hover:text-slate-950 hover:underline">
-              Education
-            </a>
-            <a href="#contact" className="hover:text-slate-950 hover:underline">
-              Contact
-            </a>
-            <a href="mailto:himpower2025@gmail.com" className="text-blue-700 hover:underline">
-              himpower2025@gmail.com
-            </a>
+          <div className="mt-6 flex flex-col gap-3 border-t border-slate-200 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+            <div>© 2026 Himpower. All rights reserved.</div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-medium text-slate-600">
+              <Link href="/privacy" className="hover:text-slate-950 hover:underline">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="hover:text-slate-950 hover:underline">
+                Terms of Service
+              </Link>
+            </div>
           </div>
         </div>
       </footer>
